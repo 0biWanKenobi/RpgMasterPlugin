@@ -19,7 +19,7 @@ export function decideSync(
 /** Determines the action before a common sync base exists. */
 export function decideInitialSync(
 	localHash: string,
-	remoteHash?: string,
+	remoteHash?: string | null,
 ): SyncDecision {
 	if (!remoteHash) return "push";
 	if (localHash === remoteHash) return "noop";

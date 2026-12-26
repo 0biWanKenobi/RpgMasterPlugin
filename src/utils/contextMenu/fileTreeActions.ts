@@ -79,6 +79,10 @@ export async function configureContextMenu(plugin: RPGDungeonMasterPlugin) {
             { parentFolderId: rootFolder, properties: {cmp_id: campaign.id}}
         )
         if(response.success) {
+            if(!response.folder.id) {
+                Notice.Warning("Drive did not return a folder id")
+                return;
+            }
             new Notice("Folder synchronized");
             campaign.syncId = response.folder.id;
             await plugin.saveSettings(MASTER_PLUGIN);

@@ -239,6 +239,13 @@ async function syncExistingDocument(
     }
 
     if (decision === "push") {
+		if(!remote.metadata.id) {
+			return {
+				success: false,
+				error: "missing file id",
+				errorMessage: "missing file id"
+			}
+		}
         const updated = await updateDriveDocument(
             accessToken,
             remote.metadata.id,
@@ -261,6 +268,13 @@ async function syncExistingDocument(
     }
 
 	if (decision === "pull") {
+		if(!remote.metadata.id) {
+			return {
+				success: false,
+				error: "missing file id",
+				errorMessage: "missing file id"
+			}
+		}
 		const downloaded = await downloadDriveDocument(
 			accessToken,
 			remote.metadata.id,

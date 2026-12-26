@@ -4,9 +4,9 @@
  */
 export type DocumentSyncState = {
 	docId: string;
-	driveFileId?: string;
+	driveFileId?: string | null;
 	baseSha256?: string;
-	remoteVersion?: string;
+	remoteVersion?: string | null;
 	lastSyncedAt?: number;
 };
 

@@ -151,6 +151,7 @@ async function bootstrapDriveDocument(
 		return {
 			success: true as const,
 			metadata: existing.metadata,
+			content,
 			localHash,
 			created: false as const,
 		};
@@ -169,6 +170,7 @@ async function bootstrapDriveDocument(
 	return {
 		success: true as const,
 		metadata: created.metadata,
+		content,
 		localHash,
 		created: true as const,
 	};
@@ -322,6 +324,8 @@ async function syncInitialDocument(
 
 	if (!result.success) return result;
 
+	let metadata = result.metadata;
+
 	if (!result.created) {
 		const decision = decideInitialSync(
 			result.localHash,
@@ -334,14 +338,34 @@ async function syncInitialDocument(
 				status: "conflict",
 			};
 		}
+
+		if (decision === "push") {
+			if (!metadata.id) {
+				return {
+					success: false,
+					error: "missing file id",
+					errorMessage: "missing file id",
+				};
+			}
+
+			const updated = await updateDriveDocument(
+				accessToken,
+				metadata.id,
+				result.content,
+			);
+
+			if (!updated.success) return updated;
+
+			metadata = updated.metadata;
+		}
 	}
 
 	setDocumentSyncState(syncState, policy.docId, {
-		driveFileId: result.metadata.id,
+		driveFileId: metadata.id,
 		baseSha256:
-			result.metadata.sha256Checksum ??
+			metadata.sha256Checksum ??
 			result.localHash,
-		remoteVersion: result.metadata.version,
+		remoteVersion: metadata.version,
 		lastSyncedAt: Date.now(),
 	});
 

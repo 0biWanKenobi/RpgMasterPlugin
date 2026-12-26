@@ -1,6 +1,6 @@
 import { builtinModules } from "node:module";
-import sourcemaps from "rollup-plugin-sourcemaps";
-import { defineConfig, type PluginOption } from "vite";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 
 const banner = `/*!
@@ -26,6 +26,12 @@ const external = [
 	...builtinModules,
 ];
 
+// RPG_SHARED=local bundles the sibling rpg_shared checkout from source;
+// otherwise the published package in node_modules is used.
+const sharedSrc = fileURLToPath(new URL("../../../../rpg_shared/src", import.meta.url));
+const useLocalShared = process.env.RPG_SHARED === "local";
+if (useLocalShared) console.log(`Using local rpg_shared: ${sharedSrc}`);
+
 const isWatch = process.argv.includes("--watch");
 
 export default defineConfig(({ mode }) => ({
@@ -34,6 +40,14 @@ export default defineConfig(({ mode }) => ({
 		RPG_MASTER_PLUGIN_VERSION: JSON.stringify(process.env.npm_package_version ?? "1.0.0"),
 	},
 	plugins: [svelte()],
+	resolve: {
+		// Local sources would otherwise load a second copy of Svelte from rpg_shared/node_modules.
+		dedupe: ["svelte"],
+		alias: useLocalShared ? [
+			{ find: /^rpg_shared\/hash$/, replacement: `${sharedSrc}/file` },
+			{ find: /^rpg_shared\/(.*)$/, replacement: `${sharedSrc}/$1` },
+		] : [],
+	},
 	build: {
 		lib: {
 			entry: "src/rpgMasterPlugin.ts",
@@ -52,11 +66,6 @@ export default defineConfig(({ mode }) => ({
 		target: "esnext",
 		rollupOptions: {
 			external,
-			plugins: mode === "development"
-				// Only load maps from prebuilt JS dependencies. Let Vite load local sources
-				// so Rollup can keep them in the watch graph.
-				? [sourcemaps({ include: [".yalc/rpg_shared/dist/**/*.js"] }) as unknown as PluginOption]
-				: [],
 			output: {
 				exports: "named",
 				banner,

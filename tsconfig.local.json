@@ -1,0 +1,14 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"paths": {
+			"rpg_shared/hash": ["../../../../rpg_shared/src/file/index.ts"],
+			"rpg_shared/*": ["../../../../rpg_shared/src/*"],
+			// Use one copy of the types that rpg_shared/node_modules also contains.
+			"svelte/elements": ["./node_modules/svelte/elements.d.ts"],
+			"svelte": ["./node_modules/svelte/types/index.d.ts"],
+			"svelte/*": ["./node_modules/svelte/types/index.d.ts"],
+			"obsidian": ["./node_modules/obsidian/obsidian.d.ts"]
+		}
+	}
+}
